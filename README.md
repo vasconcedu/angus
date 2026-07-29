@@ -68,7 +68,7 @@ When the Phoenix Foundation sends you into the field, you can't carry a mainfram
 - **Notes are gold.** Track why you picked the paper, what it's about, how any experiments were developed and what were their results, etc. Future you will thank you;
 - **Prioritize.** Set high priority on seminal papers so they always stay at the top of your list;
 - **Filter by status.** The dropdown lets you focus on one archive at a time--see only what you're currently working on;
-- **Database is just SQLite.** You can query `mr_data.db` directly with any SQLite tool, back it up, or version it with Git.
+- **Database is just SQLite.** You can query `angus.db` directly with any SQLite tool, back it up, or version it with Git.
 
 ---
 
@@ -77,7 +77,7 @@ When the Phoenix Foundation sends you into the field, you can't carry a mainfram
 ```bash
 python3 -m venv venv
 ./venv/bin/pip3 install -r requirements.txt
-./venv/bin/python3 mr_data.py
+./venv/bin/python3 angus.py
 ```
 
 That's it. Pure Python, a local database, and your terminal. Just the essentials, rigged together to work.

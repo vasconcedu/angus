@@ -1331,7 +1331,7 @@ When the Phoenix Foundation sends you into the field, you can't carry a mainfram
 - **ID:** auto-generated unique paper identifier;
 - **Alias:** auto-generated human-readable unique paper identifier;
 - **Title:** paper title;
-- **Authors:** comma-separated list;
+- **Authors:** comma-separated list of paper authors;
 - **Year:** publication year;
 - **Venue:** journal / conference / workshop / etc.;
 - **DOI:** Digital Object Identifier;

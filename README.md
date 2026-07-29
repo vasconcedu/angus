@@ -27,7 +27,7 @@ When the Phoenix Foundation sends you into the field, you can't carry a mainfram
 | `r` | Refresh | Reload the database |
 | `g` | Snowball graph | Show the full ASCII snowball graph |
 | `ctrl+q` | Exit | Quit Angus |
-| `?` | Help | Show this help screen |
+| `?` | Help | Show help screen |
 
 ---
 

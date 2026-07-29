@@ -1387,7 +1387,7 @@ That's it. Pure Python, a local database, and your terminal. Just the essentials
 
 
 # ===============================================================================
-# AP: The Field Computer
+# APP
 # ===============================================================================
 
 class AngusApp(App):

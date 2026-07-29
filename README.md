@@ -10,7 +10,7 @@ A terminal-based, MacGyver-themed research references navigator for the discerni
 
 > "If you don't have the right equipment for the job, you just have to make it yourself." 📎
 
-When the Phoenix Foundation sends you into the field, you can't carry a mainframe in your backpack. You need tools that work anywhere--no network, no cloud, no fuss. Angus is a PhD research navigator that runs right here in your terminal, built from nothing but Python and SQLite. It's the kind of improvised solution that gets the job done when the stakes are high and the resources are low.
+When the Phoenix Foundation sends you into the field, you can't carry a mainframe in your backpack. You need tools that work anywhere--no network, no cloud, no fuss. Angus is a PhD research navigator that runs right there in your terminal, built from nothing but Python and SQLite. It's the kind of improvised solution that gets the job done when the stakes are high and the resources are low.
 
 ---
 

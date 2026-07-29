@@ -374,8 +374,8 @@ class PickReferenceScreen(ModalScreen[Optional[int]]):
             table = DataTable(id="pick-table", cursor_type="row")
             yield table
             with Horizontal(id="pick-footer"):
-                yield Button("Select", variant="success", id="pick-select")
-                yield Button("Cancel (esc)", variant="default", id="pick-cancel")
+                yield Button("👆 Select", variant="success", id="pick-select")
+                yield Button("🔙 Cancel (esc)", variant="default", id="pick-cancel")
 
     def on_mount(self) -> None:
         table = self.query_one("#pick-table", DataTable)

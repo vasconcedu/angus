@@ -89,8 +89,9 @@ sudo pacman -S xclip
 
 ```bash
 python3 -m venv venv
-./venv/bin/pip3 install -r requirements.txt
-./venv/bin/python3 angus.py
+source venv/bin/activate
+pip3 install -r requirements.txt
+python3 angus.py
 ```
 
 That's it. Pure Python, a local database, and your terminal. Just the essentials, rigged together to work.

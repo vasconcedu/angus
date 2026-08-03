@@ -316,8 +316,8 @@ class ConfirmScreen(ModalScreen[bool]):
         with Container(id="dialog"):
             yield Label(self.message, id="msg")
             with Horizontal():
-                yield Button("Proceed (Yes)", variant="error", id="yes")
-                yield Button("Abort (No)", variant="primary", id="no")
+                yield Button("🔙 Abort (No)", variant="primary", id="no")
+                yield Button("🔥 Proceed (Yes)", variant="error", id="yes")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         self.dismiss(event.button.id == "yes")

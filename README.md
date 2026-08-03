@@ -39,6 +39,8 @@ When the Phoenix Foundation sends you into the field, you can't carry a mainfram
 | `ctrl+s` | Save the reference |
 | `ctrl+o` | Open the PDF (if path is set) |
 | `ctrl+l` | Manage citations for this reference |
+| `ctrl+c` | Copy selected text in Notes field to system clipboard |
+| `ctrl+v` | Paste system clipboard into Notes field |
 | `esc` | Cancel and return to the home screen |
 
 ---
@@ -73,6 +75,17 @@ When the Phoenix Foundation sends you into the field, you can't carry a mainfram
 ---
 
 ##  Install & Launch
+
+### xclip
+
+Make sure `xclip` is installed so copying and pasting in the Notes field works with your system clipboard:
+
+```bash
+# Arch Linux
+sudo pacman -S xclip
+```
+
+### Run Angus
 
 ```bash
 python3 -m venv venv

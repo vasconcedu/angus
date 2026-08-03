@@ -14,10 +14,10 @@ import subprocess
 import datetime
 import unicodedata
 import colorsys
+import shutil
 from pathlib import Path
 from dataclasses import dataclass
 from typing import Optional, List
-
 from textual.app import App, ComposeResult
 from textual.containers import Container, Horizontal, Vertical, Grid, VerticalScroll
 from textual.screen import Screen, ModalScreen
@@ -555,6 +555,43 @@ class CitationsScreen(ModalScreen):
             pass
 
 
+class NotesTextArea(TextArea):
+    """TextArea that copies/pastes to the system clipboard via xclip."""
+
+    def action_copy(self) -> None:
+        selected = self.selected_text
+        if not selected:
+            return
+        xclip = shutil.which("xclip")
+        if xclip:
+            subprocess.run(
+                [xclip, "-selection", "clipboard"],
+                input=selected,
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+        else:
+            self.app.copy_to_clipboard(selected)
+
+    def action_paste(self) -> None:
+        if self.read_only:
+            return
+        xclip = shutil.which("xclip")
+        if xclip:
+            result = subprocess.run(
+                [xclip, "-selection", "clipboard", "-o"],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            clipboard = result.stdout if result.returncode == 0 else ""
+        else:
+            clipboard = self.app.clipboard
+        if result := self._replace_via_keyboard(clipboard, *self.selection):
+            self.move_cursor(result.end_location)
+
+
 class DetailScreen(Screen):
     CSS = """
     DetailScreen {
@@ -649,7 +686,7 @@ class DetailScreen(Screen):
                 yield Select(status_options, value=current, id="status", classes="field-input")
             with Horizontal(classes="field-row"):
                 yield Label("Notes", classes="field-label")
-            yield TextArea(text=self.ref.notes, id="notes", classes="field-input")
+            yield NotesTextArea(text=self.ref.notes, id="notes", classes="field-input")
             if self.ref.id:
                 yield Label("Cites: loading...", id="cites-summary", classes="cite-summary")
                 yield Label("Cited by: loading...", id="cited-by-summary", classes="cite-summary")
@@ -766,7 +803,7 @@ class DetailScreen(Screen):
             doi=self.query_one("#doi", Input).value,
             url=self.query_one("#url", Input).value,
             pdf_path=self.query_one("#pdf_path", Input).value,
-            notes=self.query_one("#notes", TextArea).text,
+            notes=self.query_one("#notes", NotesTextArea).text,
             tags=self.query_one("#tags", Input).value,
             status=status,
             priority=priority,

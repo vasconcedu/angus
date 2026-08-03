@@ -80,7 +80,7 @@ When the Phoenix Foundation sends you into the field, you can't carry a mainfram
 
 Angus was developed using AI and tested exclusively on my Arch Linux box using the Xfce Terminal. It may or may not work on other distros or terminal emulators. I haven't checked, and I don't plan to.
 
-No support will be provided for other platforms. Use at your own risk. If you run into issues, you're welcome to fix them yourself (or do yourself a favor and switch to Arch Linux + XFCE 💙🐁).
+No support will be provided for other platforms. Use at your own risk. If you run into issues, you're welcome to fix them yourself (or do yourself a favor and switch to Arch Linux + Xfce 💙🐁).
 
 ### xclip
 

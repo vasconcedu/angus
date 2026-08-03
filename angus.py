@@ -580,7 +580,7 @@ class DetailScreen(Screen):
         width: 1fr;
     }
     #notes {
-        height: 8;
+        height: 16;
     }
     #button-row {
         height: auto;

@@ -567,7 +567,8 @@ class NotesTextArea(TextArea):
             subprocess.run(
                 [xclip, "-selection", "clipboard"],
                 input=selected,
-                capture_output=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
                 text=True,
                 timeout=5,
             )

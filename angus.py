@@ -1551,7 +1551,7 @@ That's it. Pure Python, a local database, and your terminal. Just the essentials
             with VerticalScroll(id="help-content"):
                 yield Markdown(self.HELP_MARKDOWN)
             with Horizontal(id="help-footer"):
-                yield Button("✅ Acknowledged (esc / q)", variant="primary", id="ok")
+                yield Button("✅ Acknowledged (esc)", variant="primary", id="ok")
 
     def action_cancel(self) -> None:
         self.app.pop_screen()

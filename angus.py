@@ -260,6 +260,34 @@ class RefStore:
         rows = self.conn.execute('SELECT from_ref_id, to_ref_id FROM citations').fetchall()
         return [(r["from_ref_id"], r["to_ref_id"]) for r in rows]
 
+    def get_statistics(self) -> dict:
+        conn = self.conn
+        total = conn.execute('SELECT COUNT(*) FROM "references"').fetchone()[0]
+        status_counts = {}
+        for row in conn.execute('SELECT status, COUNT(*) FROM "references" GROUP BY status').fetchall():
+            status_counts[row[0]] = row[1]
+        priority_row = conn.execute('SELECT MAX(priority), MIN(priority), AVG(priority) FROM "references"').fetchone()
+        max_priority = priority_row[0] if priority_row else None
+        min_priority = priority_row[1] if priority_row else None
+        avg_priority = priority_row[2] if priority_row else None
+        year_counts = {}
+        for row in conn.execute('SELECT year, COUNT(*) FROM "references" WHERE year IS NOT NULL GROUP BY year ORDER BY year').fetchall():
+            year_counts[row[0]] = row[1]
+        tag_counts = {}
+        for row in conn.execute('SELECT tags FROM "references" WHERE tags IS NOT NULL AND tags != ""').fetchall():
+            tags = row[0]
+            for tag in [t.strip() for t in tags.split(",") if t.strip()]:
+                tag_counts[tag] = tag_counts.get(tag, 0) + 1
+        return {
+            "total": total,
+            "status_counts": status_counts,
+            "max_priority": max_priority,
+            "min_priority": min_priority,
+            "avg_priority": avg_priority,
+            "year_counts": year_counts,
+            "tag_counts": tag_counts,
+        }
+
     def get_setting(self, key: str) -> str:
         row = self.conn.execute('SELECT value FROM settings WHERE key = ?', (key,)).fetchone()
         return row["value"] if row else ""
@@ -940,13 +968,13 @@ class MainScreen(Screen):
         padding: 0 1;
     }
     #search-input {
-        width: 50;
+        width: 42;
     }
     #status-filter {
-        width: 25;
+        width: 22;
     }
     #pdf-path-input {
-        width: 40;
+        width: 30;
     }
     #ref-table {
         height: 1fr;
@@ -970,6 +998,7 @@ class MainScreen(Screen):
         Binding("s", "set_status", "Set status"),
         Binding("r", "refresh", "Refresh"),
         Binding("g", "graph", "Open graph"),
+        Binding("t", "stats", "Statistics"),
         Binding("?", "help", "Help"),
     ]
 
@@ -988,7 +1017,7 @@ class MainScreen(Screen):
             )
             yield Label(" PhD research navigator 📎", id="title-subtitle")
         with Horizontal(id="toolbar"):
-            yield Input(placeholder="🔍 Search Phoenix Foundation archives...", id="search-input")
+            yield Input(placeholder="🔍 Search archives...", id="search-input")
             yield Select(
                 [
                     ("📚 All archives", "all"),
@@ -1002,6 +1031,7 @@ class MainScreen(Screen):
             yield Input(placeholder="Global PDF base path...", id="pdf-path-input")
             yield Button("📁 Set base PDF path", variant="primary", id="set-pdf-btn")
             yield Button("📈 Snowball graph", variant="primary", id="graph-btn")
+            yield Button("📊 Statistics", variant="primary", id="stats-btn")
         table = DataTable(id="ref-table", cursor_type="row")
         yield table
         yield Label(" Welcome back, Mac. 🔥 | Status: locked and loaded | Type `?` to arm your command reference | Ready to rock? Let's roll. 🤘")
@@ -1122,6 +1152,9 @@ class MainScreen(Screen):
     def action_graph(self) -> None:
         self.app.push_screen(CitationGraphScreen())
 
+    def action_stats(self) -> None:
+        self.app.push_screen(StatsScreen())
+
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.id == "set-pdf-btn":
             input_widget = self.query_one("#pdf-path-input", Input)
@@ -1130,6 +1163,8 @@ class MainScreen(Screen):
             self.app.notify(f"Global PDF base path set to: {new_base or '(empty)'}")
         elif event.button.id == "graph-btn":
             self.action_graph()
+        elif event.button.id == "stats-btn":
+            self.action_stats()
 
     def on_input_changed(self, event: Input.Changed) -> None:
         if event.input.id == "search-input":
@@ -1292,6 +1327,91 @@ class CitationGraphScreen(ModalScreen):
             self.dismiss()
 
 
+class StatsScreen(ModalScreen):
+    CSS = """
+    StatsScreen {
+        align: center middle;
+    }
+    #dialog {
+        width: 125;
+        height: auto;
+        max-height: 98;
+        border: thick #c8a856;
+        padding: 1 2;
+        background: $surface;
+    }
+    #stats-content {
+        height: 1fr;
+        background: $surface;
+    }
+    #button-row {
+        height: auto;
+        margin: 1 0 0 0;
+        content-align: center middle;
+    }
+    """
+
+    BINDINGS = [
+        Binding("escape", "cancel", "Close"),
+    ]
+
+    def compose(self) -> ComposeResult:
+        with Container(id="dialog"):
+            yield Label("Statistics", classes="dialog-title")
+            with VerticalScroll(id="stats-content"):
+                yield Static("", id="stats-text", markup=True)
+            with Horizontal(id="button-row"):
+                yield Button("🔙 Back (esc)", variant="default", id="back")
+
+    def on_mount(self) -> None:
+        stats = self._build_stats()
+        self.query_one("#stats-text", Static).update(stats)
+
+    def _build_stats(self) -> str:
+        s = self.app.store.get_statistics()
+        lines: list[str] = []
+        lines.append(f"[b]Total papers:[/b] {s['total']}")
+        lines.append("")
+
+        lines.append("[b]Status counts:[/b]")
+        for status, emoji in RefStore.STATUS_EMOJI.items():
+            count = s["status_counts"].get(status, 0)
+            lines.append(f"  {emoji} {status}: {count}")
+        lines.append("")
+
+        lines.append("[b]Priority:[/b]")
+        lines.append(f"  Max: {s['max_priority']}")
+        lines.append(f"  Avg: {round(s['avg_priority'], 1)}")
+        lines.append(f"  Min: {s['min_priority']}")
+        lines.append("")
+
+        lines.append("[b]Publication years:[/b]")
+        if s["year_counts"]:
+            for year in sorted(s["year_counts"].keys()):
+                count = s["year_counts"][year]
+                bars = "#" * count
+                lines.append(f"  {year}: {count:>2} {bars}")
+        else:
+            lines.append("  (no years recorded)")
+        lines.append("")
+
+        lines.append("[b]Tag counts:[/b]")
+        if s["tag_counts"]:
+            for tag in sorted(s["tag_counts"].keys(), key=lambda t: (-s["tag_counts"][t], t)):
+                lines.append(f"  {tag}: {s['tag_counts'][tag]}")
+        else:
+            lines.append("  (no tags recorded)")
+
+        return "\n".join(lines)
+
+    def action_cancel(self) -> None:
+        self.dismiss()
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.id == "back":
+            self.dismiss()
+
+
 class HelpScreen(Screen):
     CSS = """
     HelpScreen {
@@ -1347,6 +1467,7 @@ When the Phoenix Foundation sends you into the field, you can't carry a mainfram
 | `s` | Cycle status | 📕 Unread -> 📖 Reading -> ✅ Read -> 🚩 Flagged |
 | `r` | Refresh | Reload the database |
 | `g` | Snowball graph | Show the full ASCII snowball graph |
+| `t` | Statistics | Show paper statistics |
 | `ctrl+q` | Exit | Quit Angus |
 | `?` | Help | Show this help screen |
 

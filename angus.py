@@ -1445,8 +1445,6 @@ class HelpScreen(Screen):
     ]
 
     HELP_MARKDOWN = """
-# Angus: Command Reference
-
 **Welcome to the lab, Mac.**
 
 > "If you don't have the right equipment for the job, you just have to make it yourself." 📎
@@ -1549,7 +1547,7 @@ That's it. Pure Python, a local database, and your terminal. Just the essentials
 
     def compose(self) -> ComposeResult:
         with Container(id="dialog"):
-            yield Label("ANGUS: COMMAND REFERENCE", id="help-title")
+            yield Label("Command Reference", id="help-title")
             with VerticalScroll(id="help-content"):
                 yield Markdown(self.HELP_MARKDOWN)
             with Horizontal(id="help-footer"):

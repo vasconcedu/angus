@@ -1516,10 +1516,28 @@ When the Phoenix Foundation sends you into the field, you can't carry a mainfram
 
 ##  Install & Launch
 
+### Disclaimer
+
+Angus was developed using AI and tested exclusively on my Arch Linux box using the Xfce Terminal. It may or may not work on other distros or terminal emulators. I haven't checked, and I don't plan to.
+
+No support will be provided for other platforms. Use at your own risk. If you run into issues, you're welcome to fix them yourself (or do yourself a favor and switch to Arch Linux + Xfce 💙🐁).
+
+### xclip
+
+Make sure `xclip` is installed so copying and pasting in the Notes field works with your system clipboard:
+
+```bash
+# Arch Linux
+sudo pacman -S xclip
+```
+
+### Run Angus
+
 ```bash
 python3 -m venv venv
-./venv/bin/pip3 install -r requirements.txt
-./venv/bin/python3 angus.py
+source venv/bin/activate
+pip3 install -r requirements.txt
+python3 angus.py
 ```
 
 That's it. Pure Python, a local database, and your terminal. Just the essentials, rigged together to work.

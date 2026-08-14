@@ -673,7 +673,7 @@ class DetailScreen(Screen):
         super().__init__()
 
     def compose(self) -> ComposeResult:
-        title = "Field Prep: New Reference" if self.ref.id is None else f"Lab Log: Edit #{self.ref.id}"
+        title = "Lab Log: New Entry" if self.ref.id is None else f"Lab Log: Edit #{self.ref.id}"
         with Container(id="dialog"):
             yield Label(title, classes="dialog-title")
             with Horizontal(classes="field-row"):

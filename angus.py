@@ -1020,7 +1020,7 @@ class MainScreen(Screen):
             yield Input(placeholder="🔍 Search archives...", id="search-input")
             yield Select(
                 [
-                    ("📚 All archives", "all"),
+                    ("📚 All", "all"),
                     ("📕 Unread", "unread"),
                     ("📖 Reading", "reading"),
                     ("✅ Read", "read"),
